@@ -9,12 +9,12 @@ current="$(cat)"
 # The worker runs here as the systemd user unit claude-mem.service, on loopback
 # port 37701, so nothing here may start one of its own. The other machines
 # reach it through the tailnet forward run_onchange_after_claude-mem-tailnet.sh.tmpl
-# sets up. Its observer is Claude Code on claude-haiku-5-5, billed per token to
-# the daemon's anthropic-api account. The daemon on this machine serves another
-# account by default, so the worker's ~/.claude-mem/.env ties it to that one
-# with ANTHROPIC_AUTH_TOKEN=proxenos-account:anthropic-api. The file is not in
-# this repository. Without that line the Claude model ids below reach a Codex
-# account, which refuses them with a 400.
+# sets up. Its observer is Claude Code on claude-haiku-5-5, talking to the
+# Anthropic API directly with the per-token key the proxenos daemon here keeps
+# as its anthropic-api account. The worker's ~/.claude-mem/.env holds that key
+# as ANTHROPIC_API_KEY and nothing else, and CLAUDE_MEM_CLAUDE_AUTH_METHOD is
+# api-key. The file is not in this repository. An ANTHROPIC_BASE_URL in it would
+# send the turns through the daemon again.
 #
 # Tier routing sends a batch whose observations all come from Read, Glob, Grep,
 # LS or ListMcpResourcesTool to CLAUDE_MEM_TIER_SIMPLE_MODEL.
@@ -42,8 +42,8 @@ current="$(cat)"
 # summary model. Upstream calls one only through an OpenRouter key, which this
 # setup does not use, so every card showed its raw agent lines with a spinner
 # that never stopped. CLAUDE_MEM_HUMAN_COPY_PROVIDER=claude (the fork, from
-# 15.4.9) writes them through the observer's own Claude Code, through the
-# daemon, again whenever a request changes, at most once a minute
+# 15.4.9) writes them through the observer's own Claude Code, on the same key,
+# again whenever a request changes, at most once a minute
 # while My Work is open. The worker reads it when it starts.
 #
 # Every tool call a Workflow subagent makes is queued under its parent session,
@@ -59,6 +59,7 @@ current="$(cat)"
 printf '%s' "$current" | jq '. + {
   "CLAUDE_MEM_MODEL": "claude-haiku-5-5",
   "CLAUDE_MEM_PROVIDER": "claude",
+  "CLAUDE_MEM_CLAUDE_AUTH_METHOD": "api-key",
   "CLAUDE_MEM_WORKER_HOST": "127.0.0.1",
   "CLAUDE_MEM_WORKER_PORT": "37701",
   "CLAUDE_MEM_WORKER_AUTOSTART": "false",
