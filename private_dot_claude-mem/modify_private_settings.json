@@ -20,9 +20,12 @@ current="$(cat)"
 # LS or ListMcpResourcesTool to CLAUDE_MEM_TIER_SIMPLE_MODEL.
 #
 # My Work's automatic refresh, from claude-mem 15.1, runs Claude Code on the
-# haiku, sonnet and opus aliases. The account is an Anthropic one, so Claude
-# Code resolves them itself and the unit needs no ANTHROPIC_DEFAULT_*_MODEL
-# drop-in.
+# haiku, sonnet and opus aliases, written into the worker rather than read from
+# a setting. Left to Claude Code, those became Sonnet and Opus on the per-token
+# key, and Sonnet was the largest line of the bill (2026-12-14). The unit's
+# drop-in ~/.config/systemd/user/claude-mem.service.d/model-aliases.conf turns
+# all three aliases into claude-haiku-5-5. The two tier models below default to
+# the sonnet and haiku aliases, so they name the model directly as well.
 #
 # The checks run every CLAUDE_MEM_WORK_VIEW_REFRESH_MINUTES (the fork, from
 # 15.4.6), 30 here. A request whose conversation is still active is due on every
@@ -60,6 +63,8 @@ printf '%s' "$current" | jq '. + {
   "CLAUDE_MEM_WORKER_PORT": "37701",
   "CLAUDE_MEM_WORKER_AUTOSTART": "false",
   "CLAUDE_MEM_TIER_SIMPLE_MODEL": "claude-haiku-5-5",
+  "CLAUDE_MEM_TIER_SMART_MODEL": "claude-haiku-5-5",
+  "CLAUDE_MEM_TIER_FAST_MODEL": "claude-haiku-5-5",
   "CLAUDE_MEM_WORK_VIEW_AUTO_REFRESH": "true",
   "CLAUDE_MEM_WORK_VIEW_REFRESH_MINUTES": "30",
   "CLAUDE_MEM_CLAUDE_OBSERVATION_BATCH_SIZE": "8",

@@ -38,8 +38,7 @@
 # The package cloud sessions fetch is packed on the Agamemnon VM alone
 # (run_onchange_after_agm-dist.sh.tmpl serves it).
 .local/bin/agm-dist-refresh
-.config/systemd
-.config/systemd/**
+.config/systemd/user/agm-dist-refresh.*
 {{- end }}
 
 {{- if ne .chezmoi.hostname "proxenos" }}
@@ -47,6 +46,14 @@
 # of it and keeps its own claude-mem settings.
 .claude-mem
 .claude-mem/**
+.config/systemd/user/claude-mem.service.d
+.config/systemd/user/claude-mem.service.d/**
+{{- end }}
+
+{{- if and (ne .chezmoi.hostname "agamemnon") (ne .chezmoi.hostname "proxenos") }}
+# Only those two VMs run systemd units from these dotfiles.
+.config/systemd
+.config/systemd/**
 {{- end }}
 
 # Bootstrap scripts run before chezmoi exists; they are not dotfiles.
