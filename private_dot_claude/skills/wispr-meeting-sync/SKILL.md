@@ -51,7 +51,7 @@ What Wispr does to a locked meeting:
 
 So once a meeting is older than 30 days, its folder in `~/meetings` is the only full copy. The export must run at least once within 30 days of a meeting, which the nightly routine does.
 
-What happened on 2026-12-11, before the export skipped withheld meetings: the export overwrote `meeting.json` of 90 meetings with the emptied rows. Their content hash changed because `push_notion.py` takes participants from `speakerMap`, so the push started replacing Notion pages with versions that had no Participants section and no 1:1 tag. Two concurrent pushes also collided and left duplicate pages. The fix was to restore each `meeting.json` from `meeting.prev.json` and push again. The 20 degraded pages were replaced with full versions, and the degraded pages and duplicates were archived and are in Notion's trash. If a meeting ever shows `would be replaced` without a known reason, run `diff meeting.prev.json meeting.json` before pushing.
+If a meeting ever shows `would be replaced` without a known reason, run `diff meeting.prev.json meeting.json` before pushing. An emptied row changes the hash, since participants come from `speakerMap`, and would replace a good page with a worse one.
 
 ## Backup to iCloud Drive
 
