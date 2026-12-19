@@ -42,14 +42,14 @@ Text only: summary, participants, transcript. Audio is never uploaded.
 
 ## Wispr's 30-day meeting history limit
 
-On the free plan, Wispr Flow locks meetings older than 30 days. In Wispr's own `config.json` the account shows `subscription.plan = 'FLOW_BASIC'` and `isSubscribed = False`, and the access flags `notetaker-history-limit-eligible` and `notetaker-history-limit-active` are on. The limit first hit this account on 2026-12-11.
+Wispr Flow can lock meetings older than 30 days.
 
 What Wispr does to a locked meeting:
 
 - The `Meetings` row gets `contentWithheld = 1` and `historyLocked = 1`. `summary`, `notes`, `speakerMap` and `shareSlug` become null, `transcriptReady` becomes 0, and only a short `summaryPreview` is left.
 - The source folder `meetings/<id>/` in Wispr's support directory loses `refined.ndjson`, `live.ndjson` and `upload.ogg`.
 
-So once a meeting is older than 30 days, its folder in `~/meetings` is the only full copy. The export must run at least once within 30 days of a meeting, which the nightly routine does. Upgrading to Pro is said to unlock the full history, but whether locked content comes back after an upgrade has not been checked.
+So once a meeting is older than 30 days, its folder in `~/meetings` is the only full copy. The export must run at least once within 30 days of a meeting, which the nightly routine does.
 
 What happened on 2026-12-11, before the export skipped withheld meetings: the export overwrote `meeting.json` of 90 meetings with the emptied rows. Their content hash changed because `push_notion.py` takes participants from `speakerMap`, so the push started replacing Notion pages with versions that had no Participants section and no 1:1 tag. Two concurrent pushes also collided and left duplicate pages. The fix was to restore each `meeting.json` from `meeting.prev.json` and push again. The 20 degraded pages were replaced with full versions, and the degraded pages and duplicates were archived and are in Notion's trash. If a meeting ever shows `would be replaced` without a known reason, run `diff meeting.prev.json meeting.json` before pushing.
 
@@ -77,7 +77,7 @@ find . -type f ! -flags +dataless -exec sh -c 'for f; do cmp "$HOME/meetings/$f"
 
 The content of an evicted file is not compared. Do not add `-c` to the rsync: it reads every file and fails on the evicted ones.
 
-What happened on 2026-12-19: the nightly backup failed with `mmap: Resource deadlock avoided` on a `meeting.json`. Wispr had added an empty `summaryDeletedAt` field, so the export rewrote 63 `meeting.json` files, and iCloud had already evicted the old copies of some of them. rsync reads the old version before it replaces it, also with `--backup` and `--whole-file`. The fix was to have `backup_meetings.sh` move the old version to `replaced/<date>/` first, since a rename does not read the file. A replaced file therefore shows as `>f+++++++` in the output, the same as a new one.
+rsync reads the old version of a file before it replaces it, also with `--backup` and `--whole-file`, and that fails on an evicted file. So `backup_meetings.sh` moves the old version to `replaced/<date>/` first, since a rename does not read the file. A replaced file therefore shows as `>f+++++++` in the output, the same as a new one.
 
 ## Nightly routines
 
