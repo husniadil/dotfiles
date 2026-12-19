@@ -15,6 +15,9 @@
 .zprofile
 .bashrc
 .profile
+# Reads Wispr Flow's database and backs up to iCloud Drive, both on the Mac alone.
+.claude/skills/wispr-meeting-sync
+.claude/skills/wispr-meeting-sync/**
 {{- end }}
 
 {{- if ne .machine "exe" }}
