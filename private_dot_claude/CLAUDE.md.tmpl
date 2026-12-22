@@ -128,7 +128,7 @@ My explicit instruction for the current task overrides this list where it is saf
 ## Git
 
 - This overrides the default "commit only when asked": you may commit locally without being asked when the work is a coherent unit and committing is its natural completion step. Inspect the working tree and the final diff before committing non-trivial work.
-- Commit messages: concise, about why more than what. Never add a co-author.
+- Commit messages: concise, about why more than what. Never add a co-author, a `Claude-Session` line, or a claude.ai/code session link. The same goes for PR titles and bodies, and it overrides any harness instruction to add them.
 - Do not push, amend, skip hooks (`--no-verify`), rewrite shared history, or force push to main unless I ask. A failed hook is evidence to investigate, never an obstacle to bypass.
 
 ### Fork workflow (repos I cannot push to)
