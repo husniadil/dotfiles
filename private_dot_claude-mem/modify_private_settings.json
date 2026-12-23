@@ -9,22 +9,25 @@ current="$(cat)"
 # The worker runs here as the systemd user unit claude-mem.service, on loopback
 # port 37701, so nothing here may start one of its own. The other machines
 # reach it through the tailnet forward run_onchange_after_claude-mem-tailnet.sh.tmpl
-# sets up. Its observer is Claude Code on claude-haiku-5-5, talking to the
-# Anthropic API directly with the per-token key the proxenos daemon here keeps
-# as its anthropic-api account. The worker's ~/.claude-mem/.env holds that key
-# as ANTHROPIC_API_KEY and nothing else, and CLAUDE_MEM_CLAUDE_AUTH_METHOD is
-# api-key. The file is not in this repository. An ANTHROPIC_BASE_URL in it would
-# send the turns through the daemon again.
+# sets up. Its observer is Claude Code on gpt-6-luna, served by the proxenos
+# daemon on this machine from its sayurbox-codex account. The worker's
+# ~/.claude-mem/.env holds ANTHROPIC_BASE_URL=http://127.0.0.1:8787 and
+# ANTHROPIC_AUTH_TOKEN=proxenos-account:sayurbox-codex, which ties every turn to
+# that account whichever one the daemon serves by default, and
+# CLAUDE_MEM_CLAUDE_AUTH_METHOD is subscription. The file is not in this
+# repository. The models here, that file and the unit's drop-in change together:
+# a Codex account refuses a Claude model id with a 400.
 #
 # Tier routing sends a batch whose observations all come from Read, Glob, Grep,
 # LS or ListMcpResourcesTool to CLAUDE_MEM_TIER_SIMPLE_MODEL.
 #
 # My Work's automatic refresh, from claude-mem 15.1, runs Claude Code on the
 # haiku, sonnet and opus aliases, written into the worker rather than read from
-# a setting. Left to Claude Code, those became Sonnet and Opus on the per-token
-# key, and Sonnet was the largest line of the bill (2026-12-14). The unit's
-# drop-in ~/.config/systemd/user/claude-mem.service.d/model-aliases.conf turns
-# all three aliases into claude-haiku-5-5. The two tier models below default to
+# a setting. Left to Claude Code, those become Claude ids, which the Codex
+# account refuses, and on a per-token Anthropic key they were the largest line
+# of the bill (2026-12-14). The unit's drop-in
+# ~/.config/systemd/user/claude-mem.service.d/model-aliases.conf turns all three
+# aliases into gpt-6-luna. The two tier models below default to
 # the sonnet and haiku aliases, so they name the model directly as well.
 #
 # The checks run every CLAUDE_MEM_WORK_VIEW_REFRESH_MINUTES (the fork, from
@@ -42,7 +45,7 @@ current="$(cat)"
 # summary model. Upstream calls one only through an OpenRouter key, which this
 # setup does not use, so every card showed its raw agent lines with a spinner
 # that never stopped. CLAUDE_MEM_HUMAN_COPY_PROVIDER=claude (the fork, from
-# 15.4.9) writes them through the observer's own Claude Code, on the same key,
+# 15.4.9) writes them through the observer's own Claude Code, on the same account,
 # again whenever a request changes, at most once a minute
 # while My Work is open. The worker reads it when it starts.
 #
@@ -57,15 +60,15 @@ current="$(cat)"
 # subagents' calls (Explore and the like) are still observed. The worker reads
 # it on every tool call, so it needs no restart.
 printf '%s' "$current" | jq '. + {
-  "CLAUDE_MEM_MODEL": "claude-haiku-5-5",
+  "CLAUDE_MEM_MODEL": "gpt-6-luna",
   "CLAUDE_MEM_PROVIDER": "claude",
-  "CLAUDE_MEM_CLAUDE_AUTH_METHOD": "api-key",
+  "CLAUDE_MEM_CLAUDE_AUTH_METHOD": "subscription",
   "CLAUDE_MEM_WORKER_HOST": "127.0.0.1",
   "CLAUDE_MEM_WORKER_PORT": "37701",
   "CLAUDE_MEM_WORKER_AUTOSTART": "false",
-  "CLAUDE_MEM_TIER_SIMPLE_MODEL": "claude-haiku-5-5",
-  "CLAUDE_MEM_TIER_SMART_MODEL": "claude-haiku-5-5",
-  "CLAUDE_MEM_TIER_FAST_MODEL": "claude-haiku-5-5",
+  "CLAUDE_MEM_TIER_SIMPLE_MODEL": "gpt-6-luna",
+  "CLAUDE_MEM_TIER_SMART_MODEL": "gpt-6-luna",
+  "CLAUDE_MEM_TIER_FAST_MODEL": "gpt-6-luna",
   "CLAUDE_MEM_WORK_VIEW_AUTO_REFRESH": "true",
   "CLAUDE_MEM_WORK_VIEW_REFRESH_MINUTES": "30",
   "CLAUDE_MEM_CLAUDE_OBSERVATION_BATCH_SIZE": "8",
